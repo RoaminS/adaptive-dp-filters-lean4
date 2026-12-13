@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Constant-Factor Privacy Guarantees and a Sharp Phase Transition for Natural Approximate-DP Privacy Filters"
+  description: >-
+    Self-contained Lean 4 (v4.36.0) formalization resolving the two open problems of Regehr, Hu,
+    Leeman, Manurangsi, Tholoniat, and Lecuyer (arXiv:2602.15815v3, November 2026) on the natural
+    (eps, delta)-DP Privacy Loss Distribution (PLD) filter for adaptively chosen symmetric
+    finite-support mechanisms: (1) horizon-free constant-factor upper bounds (3(eps + c),
+    17/(1 - exp(-c)) * delta)-DP and unconditionally (3(eps + 1), 27 * delta)-DP for every finite
+    horizon k, completely eliminating both log k and log(1/delta) from Regehr et al. Theorem 17,
+    plus the budget-rescaled horizon-free filter SafeNat; (2) an explicit symmetric 3-outcome
+    doubling-spine adaptive adversary proving H_{exp((2 - eta) * eps)} >= ((1 - exp(-eta * eps))/8)
+    * m * delta for every eps' < 2 * eps, bracketing the exact constant-blowup threshold alpha* in
+    [2, 3]; and (3) a zero-blowup adaptive MGF/Renyi privacy filter achieving the optimal
+    Balle-Barthe-Gaboardi conversion factor lam^lam / (lam + 1)^(lam + 1).
+  authors:
+    - "Romain Kocupyr"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Romain Kocupyr"
+
+classification:
+  arxiv: ["cs.CR", "cs.LG", "math.PR"]
+  msc2020: ["68P27", "60G42", "68Q87"]
+
+sources:
+  - title: "Privacy Filters are Captured by Residues: A Characterization of Free Natural Filters and the Cost of Adaptivity"
+    authors: ["Martin Regehr", "Binxuan Hu", "Eliot Leeman", "Pasin Manurangsi", "Pierre Tholoniat", "Mathias Lecuyer"]
+    type: "preprint"
+    relationship: "background"
+    identifier: "https://arxiv.org/abs/2602.15815"
+  - title: "Hypothesis Testing Interpretations and Renyi Differential Privacy"
+    authors: ["Borja Balle", "Gilles Barthe", "Marco Gaboardi", "Justin Hsu", "Tetsuya Sato"]
+    type: "article"
+    relationship: "background"
+    identifier: "https://proceedings.mlr.press/v108/balle20a.html"
+  - title: "Privacy Odometers and Filters: Pay-as-You-Go Composition"
+    authors: ["Ryan Rogers", "Aaron Roth", "Jonathan Ullman", "Salil Vadhan"]
+    type: "article"
+    relationship: "background"
+    identifier: "https://arxiv.org/abs/1605.08294"
+  - title: "Constant-Factor Privacy Guarantees and a Sharp Phase Transition for Natural Approximate-DP Privacy Filters (accompanying note paper/PAPER_NOTE.pdf)"
+    authors: ["Romain Kocupyr"]
+    type: "paper"
+    relationship: "formalizes"
+    identifier: "https://github.com/RoaminS/adaptive-dp-filters-lean4/blob/main/paper/PAPER_NOTE.pdf"
+    license: "Apache-2.0"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Antigravity + formal-ag-forge + lean-colab-mcp"
+      models:
+        - "Gemini"
+  tool_setup: >-
+    Mathematical discovery, exact rational and numerical adversary verification in Python,
+    complete Lean 4 v4.36.0 / Mathlib fc4f59e5 formalization, and comparator auditing
+    directed by Romain Kocupyr using Antigravity (Gemini).
+
+review:
+  status: "self-assessed"
+
+scope:
+  summary: >-
+    Certifies 7 comparator declarations in Lean 4 v4.36.0 (Challenge.lean / Solution.lean):
+    DPFilters.sym_pld_ratio_balance (exact PLD ratio balance m_P(r) = r * m_P(r^-1) for symmetric
+    mechanisms), DPFilters.sym_prod_ge_one_half (Pr_P(LR >= 1) >= 1/2 for products of symmetric
+    mechanisms), DPFilters.nat_filter_constant_blowup_param (parametric horizon-free (3(eps + c),
+    17/(1 - exp(-c)) * delta)-DP upper bound for both directions),
+    DPFilters.nat_filter_universal_constant (unconditional horizon-free (3(eps + 1), 27 * delta)-DP
+    upper bound), DPFilters.safe_nat_filter_valid (exact (eps_tgt, delta_tgt)-DP guarantee for
+    SafeNat with unknown horizon), DPFilters.nat_filter_lower_bound_below_two (explicit doubling
+    spine adversary proving Omega(m * delta) blowup below 2 * eps), and
+    DPFilters.adaptive_mgf_filter_balle_bound (zero-blowup adaptive MGF filter with optimal
+    Balle conversion factor). The Lean model covers arbitrary finite-support binary-hypothesis
+    mechanisms and finite-horizon adaptive protocol trees; continuous PLDs are discussed in the
+    accompanying note via weak approximation, and Python benchmarks are synthetic illustrations
+    distinct from the Lean theorems. Zero sorry_count and empty axioms refer specifically to the
+    checked proof modules (Solution.lean, DPFilters.lean, DPFilters/*.lean); Challenge.lean
+    intentionally contains 7 deliberate sorry placeholders as the Palomar audit surface.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []

@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DPFilters.sym_pld_ratio_balance",
+    "DPFilters.sym_prod_ge_one_half",
+    "DPFilters.nat_filter_constant_blowup_param",
+    "DPFilters.nat_filter_universal_constant",
+    "DPFilters.safe_nat_filter_valid",
+    "DPFilters.nat_filter_lower_bound_below_two",
+    "DPFilters.adaptive_mgf_filter_balle_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
