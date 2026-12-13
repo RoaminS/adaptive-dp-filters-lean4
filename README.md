@@ -9,12 +9,16 @@ Self-contained **Lean 4** formalization (`Lean v4.36.0`, Mathlib `fc4f59e577feb1
 2. **Horizon-Free Calibrated Filter `SafeNat` (`DPFilters.safe_nat_filter_valid`)**:
    Rescaling $\varepsilon_0 = \frac{\varepsilon_{\mathrm{tgt}}}{3(1+\eta)}$ and $\delta_0 = \frac{1 - e^{-\eta\varepsilon_0}}{17}\delta_{\mathrm{tgt}}$ certifies exact $(\varepsilon_{\mathrm{tgt}}, \delta_{\mathrm{tgt}})$-DP for interactive systems with an unknown number of adaptive rounds.
 3. **Sharp Quantitative Lower Bound Below $2\varepsilon$ (`DPFilters.nat_filter_lower_bound_below_two`)**:
-   For every $\varepsilon > 0$, $\eta \in (0, 1]$, $\delta \in (0, 1/16]$, and every $m \in \mathbb{N}$ with $2^m \delta \le \sqrt{\delta}$, an explicit symmetric 3-outcome doubling-spine adversary of depth $\le m + 1$ accepted by $\operatorname{Nat}_{\mathcal{L}_{\mathrm{sym}}, R_{\varepsilon,\delta}}$ satisfies
+   For every $\varepsilon > 0$, $\eta \in (0, 1]$, $\delta \in (0, 1/16]$, and every $m \in \mathbb{N}$ with $2^m \delta \le \sqrt{\delta}$, there exists a finite-horizon adaptive protocol $\mathcal{P}$ of depth $\le m + 1$ over finite-support symmetric mechanisms accepted by $\operatorname{Nat}_{\mathcal{L}_{\mathrm{sym}}, R_{\varepsilon,\delta}}$ satisfying
    $$H_{e^{(2-\eta)\varepsilon}}(\mathcal{P}_P \| \mathcal{P}_Q) \ge \frac{1 - e^{-\eta\varepsilon}}{8}\,m\,\delta = \Omega_{\varepsilon,\eta}\bigl(\delta \min(\ln k, \ln(1/\delta))\bigr).$$
+   *(The internal proof constructs this witness from 3-outcome mechanisms, while the compared Lean statement certifies existence at the stated arbitrary finite-support protocol scope without constraining outcome cardinality.)*
    Combined with Theorems A1–A2, this brackets the exact constant-blowup threshold $\alpha^* \in [2, 3]$.
-4. **Zero-Blowup Adaptive MGF / Optimal Balle-Conversion Filter (`DPFilters.adaptive_mgf_filter_balle_bound`)**:
-   For every $\lambda > 0$, $B \ge 0$, $\varepsilon \in \mathbb{R}$, and every adaptive protocol accepted by the adaptive MGF/Rényi filter,
-   $$H_{e^\varepsilon}(\mathcal{P}_P \| \mathcal{P}_Q) \le \frac{\lambda^\lambda}{(\lambda + 1)^{\lambda + 1}}\,e^{B - \lambda\varepsilon}.$$
+
+### Supporting Formalization (Prior Adaptive Rényi Filtering Baseline)
+
+- **Finite-Tree Adaptive Rényi Filter with Balle et al. Conversion (`DPFilters.adaptive_mgf_filter_balle_bound`)**:
+  As self-contained **supporting material** for the natural-filter contribution above (not claimed as a separate new contribution), we also formalize the finite-tree form of established adaptive Rényi filtering (**Feldman & Zrnic**, NeurIPS 2021; **Whitehouse, Ramdas, Rogers, & Wu**, ICML 2023) combined with the **Balle, Barthe, Gaboardi, Hsu, & Sato** (AISTATS 2020) conversion: for every $\lambda > 0$, $B \ge 0$, $\varepsilon \in \mathbb{R}$, and every finite-horizon protocol satisfying `proto.IsMgfLegal lam B`,
+  $$H_{e^\varepsilon}(\mathcal{P}_P \| \mathcal{P}_Q) \le \frac{\lambda^\lambda}{(\lambda + 1)^{\lambda + 1}}\,e^{B - \lambda\varepsilon}.$$
 
 ## Scope and Honesty Notes
 

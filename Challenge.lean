@@ -203,9 +203,11 @@ theorem safe_nat_filter_valid {ε_tgt δ_tgt η : ℝ} (hε : 0 < ε_tgt) (hδ :
 
 /-- **Theorem B (Sharp Quantitative Lower Bound Below `2ε` — Solving Regehr et al. Open Problem 2):**
 For every `ε > 0`, `η ∈ (0, 1]`, `δ ∈ (0, 1/16]`, and every `m : ℕ` with `2^m * δ ≤ √δ`, there
-exists an explicit adaptive protocol `proto` of depth `≤ m + 1` using only symmetric 3-outcome
-mechanisms accepted by `Nat_{L_sym, R_{ε,δ}}` such that
-`((1 - exp(-η ε)) / 8) * m * δ ≤ H_{exp((2 - η) ε)}(P_adapt ‖ Q_adapt)`. -/
+exists a finite-horizon adaptive protocol `proto` of depth `≤ m + 1` over finite-support
+symmetric mechanisms accepted by `Nat_{L_sym, R_{ε,δ}}` such that
+`((1 - exp(-η ε)) / 8) * m * δ ≤ H_{exp((2 - η) ε)}(P_adapt ‖ Q_adapt)`.
+The proof witness is constructed using 3-outcome mechanisms, while the compared statement itself
+quantifies over arbitrary finite-support protocols without constraining per-query outcome count. -/
 theorem nat_filter_lower_bound_below_two {ε η δ : ℝ} (hε : 0 < ε) (hη0 : 0 < η) (hη1 : η ≤ 1)
     (hδ0 : 0 < δ) (hδ16 : δ ≤ 1 / 16) (m : ℕ) (hm : (2 : ℝ) ^ m * δ ≤ Real.sqrt δ) :
     ∃ proto : Protocol,
@@ -215,9 +217,13 @@ theorem nat_filter_lower_bound_below_two {ε η δ : ℝ} (hε : 0 < ε) (hη0 :
         proto.hockeyStick (Real.exp ((2 - η) * ε)) := by
   sorry
 
-/-- **Theorem C (Exact Zero-Blowup Adaptive MGF / Optimal Balle-Conversion Privacy Filter):**
-For any order `lam > 0`, budget `B ≥ 0`, target `ε : ℝ`, and any adaptive protocol `proto` accepted
-by the adaptive MGF/Rényi filter (`proto.IsMgfLegal lam B`),
+/-- **Supporting Theorem (Finite-Tree Adaptive Rényi Filter with Balle et al. Conversion):**
+Self-contained supporting formalization combining established adaptive Rényi filtering
+(Feldman–Zrnic, NeurIPS 2021; Whitehouse–Ramdas–Rogers–Wu, ICML 2023) with the Balle et al.
+(AISTATS 2020) conversion factor, provided as supporting material and baseline context for the
+natural-filter contribution above rather than a separate standalone result.
+For any order `lam > 0`, budget `B ≥ 0`, target `ε : ℝ`, and any finite-horizon adaptive protocol
+`proto` accepted by the finite-tree adaptive Rényi filter (`proto.IsMgfLegal lam B`),
 `H_{e^ε}(P_adapt ‖ Q_adapt) ≤ (lam^lam / (lam + 1)^(lam + 1)) * exp(B - lam * ε)`. -/
 theorem adaptive_mgf_filter_balle_bound {lam B ε : ℝ} (hlam : 0 < lam) (hB : 0 ≤ B)
     (proto : Protocol) (hleg : proto.IsMgfLegal lam B) :

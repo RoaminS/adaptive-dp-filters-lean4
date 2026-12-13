@@ -10,11 +10,13 @@ project:
     finite-support mechanisms: (1) horizon-free constant-factor upper bounds (3(eps + c),
     17/(1 - exp(-c)) * delta)-DP and unconditionally (3(eps + 1), 27 * delta)-DP for every finite
     horizon k, completely eliminating both log k and log(1/delta) from Regehr et al. Theorem 17,
-    plus the budget-rescaled horizon-free filter SafeNat; (2) an explicit symmetric 3-outcome
-    doubling-spine adaptive adversary proving H_{exp((2 - eta) * eps)} >= ((1 - exp(-eta * eps))/8)
-    * m * delta for every eps' < 2 * eps, bracketing the exact constant-blowup threshold alpha* in
-    [2, 3]; and (3) a zero-blowup adaptive MGF/Renyi privacy filter achieving the optimal
-    Balle-Barthe-Gaboardi conversion factor lam^lam / (lam + 1)^(lam + 1).
+    plus the budget-rescaled horizon-free filter SafeNat; and (2) a matching quantitative lower
+    bound over finite-horizon adaptive protocols with arbitrary finite-support symmetric
+    mechanisms proving H_{exp((2 - eta) * eps)} >= ((1 - exp(-eta * eps))/8) * m * delta for
+    every eps' < 2 * eps, bracketing the exact constant-blowup threshold alpha* in [2, 3].
+    As supporting background material, the repository also includes a self-contained finite-tree
+    formalization combining established adaptive Renyi filtering (Feldman-Zrnic 2021; Whitehouse
+    et al. 2023) with the Balle et al. (2020) conversion factor.
   authors:
     - "Romain Kocupyr"
   license: "Apache-2.0"
@@ -41,6 +43,16 @@ sources:
     type: "article"
     relationship: "background"
     identifier: "https://arxiv.org/abs/1605.08294"
+  - title: "Individual Privacy Accounting via a Renyi Filter"
+    authors: ["Vitaly Feldman", "Tijana Zrnic"]
+    type: "article"
+    relationship: "background"
+    identifier: "https://arxiv.org/abs/2008.11193"
+  - title: "Fully-Adaptive Composition in Differential Privacy"
+    authors: ["Justin Whitehouse", "Aaditya Ramdas", "Ryan Rogers", "Zhiwei Steven Wu"]
+    type: "article"
+    relationship: "background"
+    identifier: "https://arxiv.org/abs/2203.05481"
   - title: "Constant-Factor Privacy Guarantees and a Sharp Phase Transition for Natural Approximate-DP Privacy Filters (accompanying note paper/PAPER_NOTE.pdf)"
     authors: ["Romain Kocupyr"]
     type: "paper"
@@ -71,10 +83,14 @@ scope:
     17/(1 - exp(-c)) * delta)-DP upper bound for both directions),
     DPFilters.nat_filter_universal_constant (unconditional horizon-free (3(eps + 1), 27 * delta)-DP
     upper bound), DPFilters.safe_nat_filter_valid (exact (eps_tgt, delta_tgt)-DP guarantee for
-    SafeNat with unknown horizon), DPFilters.nat_filter_lower_bound_below_two (explicit doubling
-    spine adversary proving Omega(m * delta) blowup below 2 * eps), and
-    DPFilters.adaptive_mgf_filter_balle_bound (zero-blowup adaptive MGF filter with optimal
-    Balle conversion factor). The Lean model covers arbitrary finite-support binary-hypothesis
+    SafeNat with unknown horizon), DPFilters.nat_filter_lower_bound_below_two (existence of a
+    finite-horizon adaptive protocol of depth <= m + 1 over finite-support symmetric mechanisms
+    proving Omega(m * delta) blowup below 2 * eps; the internal proof witness uses 3-outcome
+    steps while the compared statement quantifies over arbitrary finite-support protocols), and
+    DPFilters.adaptive_mgf_filter_balle_bound (supporting finite-tree formalization combining
+    established adaptive Renyi filtering of Feldman-Zrnic 2021 and Whitehouse et al. 2023 with
+    the Balle et al. 2020 conversion factor, presented as supporting material for the
+    natural-filter contribution rather than a separate standalone result). The Lean model covers arbitrary finite-support binary-hypothesis
     mechanisms and finite-horizon adaptive protocol trees; continuous PLDs are discussed in the
     accompanying note via weak approximation, and Python benchmarks are synthetic illustrations
     distinct from the Lean theorems. Zero sorry_count and empty axioms refer specifically to the

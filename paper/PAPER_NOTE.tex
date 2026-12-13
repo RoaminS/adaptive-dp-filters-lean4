@@ -23,10 +23,10 @@
 We resolve the two central open problems posed by Regehr, Hu, Leeman, Manurangsi, Tholoniat, and L\'ecuyer (\texttt{arXiv:2602.15815v3}, November 2026) regarding the privacy blowup of the natural $(\varepsilon, \delta)$-differential privacy (DP) Privacy Loss Distribution (PLD) filter $\operatorname{Nat}_{\mathcal{L}_{\mathrm{sym}}, R_{\varepsilon,\delta}}^k$ for adaptively chosen symmetric mechanisms. Whereas Regehr et al.\ (Theorem~17) established a poly-logarithmic guarantee $\bigl(\chi(\varepsilon+1),\, \chi\delta\bigr)$-DP with $\chi = O\bigl((\log k + \log(1+1/\varepsilon))\log(1/\delta)\bigr)$ and left open whether $\chi$ can be reduced to a constant as well as proving a matching quantitative lower bound, we establish a sharp phase transition in the multiplicative $\varepsilon$-factor $\alpha^* \in [2, 3]$:
 \begin{enumerate}
   \item \textbf{Horizon-Free Constant-Factor Upper Bound (Theorems~A1--A2):} For every $\varepsilon > 0$, $\delta > 0$, slack $c > 0$, and \emph{every} finite horizon $k \in \mathbb{N}$, any adaptive interaction with $\operatorname{Nat}_{\mathcal{L}_{\mathrm{sym}}, R_{\varepsilon,\delta}}^k$ satisfies $\bigl(3(\varepsilon + c),\; \frac{17}{1 - e^{-c}}\delta\bigr)$-DP. Setting $c = 1$ yields an unconditional universal $\bigl(3(\varepsilon + 1),\, 27\delta\bigr)$-DP guarantee, completely eliminating all dependence on both $k$ and $\log(1/\delta)$.
-  \item \textbf{Sharp Unbounded Lower Bound Below $2\varepsilon$ (Theorem~B):} For every $\varepsilon > 0$, $\eta \in (0, 1]$, $\delta \in (0, 1/16]$, and every $m \in \mathbb{N}$ with $2^m \delta \le \sqrt{\delta}$, we construct an explicit $(m+1)$-round adaptive adversary using only symmetric 3-outcome mechanisms accepted by $\operatorname{Nat}_{\mathcal{L}_{\mathrm{sym}}, R_{\varepsilon,\delta}}^{m+1}$ whose hockey-stick divergence at $\varepsilon' = (2 - \eta)\varepsilon$ satisfies $H_{e^{(2-\eta)\varepsilon}} \ge \frac{1 - e^{-\eta\varepsilon}}{8}\,m\,\delta = \Omega_{\varepsilon,\eta}\bigl(\delta \min(\ln k, \ln(1/\delta))\bigr)$. Thus no $(k,\delta)$-independent constant $\delta$-blowup exists for any $\varepsilon' < 2\varepsilon$.
-  \item \textbf{Deployable Medical/Federated Filters (Theorems~A3 \& C):} As immediate corollaries for interactive healthcare EHR governance and multi-hospital federated DP-SGD, we certify both a horizon-free budget-rescaled natural PLD filter (\texttt{SafeNat}) and an exact zero-blowup adaptive MGF/R\'enyi filter incorporating the optimal Balle--Barthe--Gaboardi conversion factor $\lambda^\lambda / (\lambda+1)^{\lambda+1}$.
+  \item \textbf{Sharp Unbounded Lower Bound Below $2\varepsilon$ (Theorem~B):} For every $\varepsilon > 0$, $\eta \in (0, 1]$, $\delta \in (0, 1/16]$, and every $m \in \mathbb{N}$ with $2^m \delta \le \sqrt{\delta}$, there exists a finite-horizon adaptive protocol of depth at most $m+1$ over finite-support symmetric mechanisms accepted by $\operatorname{Nat}_{\mathcal{L}_{\mathrm{sym}}, R_{\varepsilon,\delta}}$ whose hockey-stick divergence at $\varepsilon' = (2 - \eta)\varepsilon$ satisfies $H_{e^{(2-\eta)\varepsilon}} \ge \frac{1 - e^{-\eta\varepsilon}}{8}\,m\,\delta = \Omega_{\varepsilon,\eta}\bigl(\delta \min(\ln k, \ln(1/\delta))\bigr)$ (proved via an explicit 3-outcome doubling-spine witness; the compared Lean statement certifies existence at the stated arbitrary finite-support protocol scope). Thus no $(k,\delta)$-independent constant $\delta$-blowup exists for any $\varepsilon' < 2\varepsilon$.
+  \item \textbf{Horizon-Free \texttt{SafeNat} Corollary \& Supporting Adaptive R\'enyi Formalization (Corollary~A3 \& Supporting Proposition~C):} As an immediate corollary for interactive systems with unknown horizon, we certify the budget-rescaled horizon-free natural filter (\texttt{SafeNat}). As self-contained supporting material and baseline context, we also formalize the finite-tree adaptive R\'enyi privacy filter \cite{feldman2021individual,whitehouse2023fully} combined with the Balle--Barthe--Gaboardi conversion factor $\lambda^\lambda / (\lambda+1)^{\lambda+1}$ \cite{balle2020hypothesis}.
 \end{enumerate}
-All seven main theorems are formalized in Lean~4 (\texttt{v4.36.0}, Mathlib commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}; zero \texttt{sorry}, standard axioms only), accompanied by standalone exact rational and numerical verification scripts.
+All seven comparator declarations are formalized in Lean~4 (\texttt{v4.36.0}, Mathlib commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}; zero \texttt{sorry}, standard axioms only), accompanied by standalone exact rational and numerical verification scripts.
 \end{abstract}
 
 \section{Introduction}
@@ -38,8 +38,8 @@ In a foundational work, Regehr et al.\ \cite{regehr2026residues} proved that the
 \paragraph{Our Contributions.} We resolve both questions cleanly via elementary probabilistic tools:
 \begin{itemize}
   \item \textbf{Eliminating $\log k$ and $\log(1/\delta)$ completely (Theorems~\ref{thm:A1}--\ref{thm:A2}):} Rather than discretizing PLDs into $O(\log k)$ dyadic randomized-response buckets and applying a union bound, we combine (i) exact PLD ratio balance extracted from hockey-stick symmetry, (ii) pointwise monotonicity of hockey-stick divergence under symmetric truncation, (iii) an optional-stopping big-jump bound, (iv) a structural-induction L\'evy--Hoffmann-J\o rgensen tail-decay bound for truncated symmetric products, and (v) an exact exponential martingale over the adaptive protocol tree. This yields the horizon-free constant guarantee $\bigl(3(\varepsilon+c),\, \frac{17}{1-e^{-c}}\delta\bigr)$-DP for all $c > 0$, and $\bigl(3(\varepsilon+1),\, 27\delta\bigr)$-DP universally.
-  \item \textbf{Sharp phase-transition lower bound below $2\varepsilon$ (Theorem~\ref{thm:B}):} Using an explicit doubling geometric spine of symmetric 3-outcome mechanisms $T(p_t, \varepsilon)$ paired with adaptive cash-outs $T(q_t, \varepsilon)$, we prove that for \emph{every} $\varepsilon' < 2\varepsilon$, the adaptive hockey-stick divergence blows up as $\Omega_{\varepsilon,\varepsilon'}(\delta \min(\ln k, \ln(1/\delta)))$, bracketing the exact constant-blowup threshold $\alpha^* \in [2, 3]$.
-  \item \textbf{Exact zero-blowup adaptive MGF/Balle filter (Theorem~\ref{thm:C}):} Using only weighted AM--GM (zero calculus), we certify the optimal Balle--Barthe--Gaboardi conversion factor $\frac{\lambda^\lambda}{(\lambda+1)^{\lambda+1}}$ directly under full adaptive composition.
+  \item \textbf{Sharp phase-transition lower bound below $2\varepsilon$ (Theorem~\ref{thm:B}):} Constructing a doubling geometric spine inside the finite-support protocol class, we prove that for \emph{every} $\varepsilon' < 2\varepsilon$, the adaptive hockey-stick divergence over finite-support symmetric protocols blows up as $\Omega_{\varepsilon,\varepsilon'}(\delta \min(\ln k, \ln(1/\delta)))$, bracketing the exact constant-blowup threshold $\alpha^* \in [2, 3]$.
+  \item \textbf{Supporting adaptive R\'enyi baseline (Proposition~\ref{prop:C}):} For self-contained baseline context alongside the natural-filter contribution, we formalize the finite-tree form of established adaptive R\'enyi filtering \cite{feldman2021individual,whitehouse2023fully} combined with the Balle--Barthe--Gaboardi conversion \cite{balle2020hypothesis} via weighted AM--GM.
 \end{itemize}
 
 \section{Formal Model and Main Results}
@@ -71,19 +71,20 @@ For any target $\varepsilon_{\mathrm{tgt}} > 0$, $\delta_{\mathrm{tgt}} > 0$, an
 
 \begin{theorem}[Sharp Lower Bound Below $2\varepsilon$]\label{thm:B}
 \textup{(Lean: \texttt{DPFilters.nat\_filter\_lower\_bound\_below\_two}.)}
-For all $\varepsilon > 0$, $\eta \in (0, 1]$, $\delta \in (0, 1/16]$, and every $m \in \mathbb{N}$ with $2^m \delta \le \sqrt{\delta}$, there exists an explicit adaptive protocol $\mathcal{P} \in \operatorname{Nat}_{\mathcal{L}_{\mathrm{sym}}, R_{\varepsilon,\delta}}$ of depth at most $m + 1$ using only symmetric 3-outcome mechanisms such that
+For all $\varepsilon > 0$, $\eta \in (0, 1]$, $\delta \in (0, 1/16]$, and every $m \in \mathbb{N}$ with $2^m \delta \le \sqrt{\delta}$, there exists a finite-horizon adaptive protocol $\mathcal{P} \in \operatorname{Nat}_{\mathcal{L}_{\mathrm{sym}}, R_{\varepsilon,\delta}}$ of depth at most $m + 1$ over finite-support symmetric mechanisms such that
 \[
 H_{e^{(2 - \eta)\varepsilon}}(\mathcal{P}) \;\ge\; \frac{1 - e^{-\eta \varepsilon}}{8}\,m\,\delta.
 \]
+\textup{(The proof constructs this witness using 3-outcome mechanisms; the compared Lean statement certifies existence within arbitrary finite-support protocols without constraining per-query outcome cardinality.)}
 \end{theorem}
 
-\begin{theorem}[Zero-Blowup Adaptive MGF/Balle Filter]\label{thm:C}
+\begin{remark}[Supporting Formalization: Finite-Tree Adaptive R\'enyi Filter with Balle Conversion]\label{prop:C}
 \textup{(Lean: \texttt{DPFilters.adaptive\_mgf\_filter\_balle\_bound}.)}
-Let $\lambda > 0$, $B \ge 0$, and $\varepsilon \in \mathbb{R}$. If $\mathcal{P}$ is an adaptive protocol in which every mechanism satisfies $P \ll Q$ and along every root-to-leaf path $(M_1,\dots,M_d)$ we have $\prod_{j=1}^d \mathbb{E}_{P_j}[(P_j/Q_j)^\lambda] \le e^B$, then
+As supporting background material combining established adaptive R\'enyi privacy filtering \cite{feldman2021individual,whitehouse2023fully} with the Balle et al.\ conversion \cite{balle2020hypothesis} (not claimed as a standalone new result), for any $\lambda > 0$, $B \ge 0$, and $\varepsilon \in \mathbb{R}$, every finite-horizon adaptive protocol $\mathcal{P}$ satisfying $P \ll Q$ and pathwise budget $\prod_{j=1}^d \mathbb{E}_{P_j}[(P_j/Q_j)^\lambda] \le e^B$ satisfies
 \[
 H_{e^\varepsilon}(\mathcal{P}) \;\le\; \frac{\lambda^\lambda}{(\lambda + 1)^{\lambda + 1}}\,e^{B - \lambda\varepsilon}.
 \]
-\end{theorem}
+\end{remark}
 
 \section{Proof Architecture}
 
@@ -100,8 +101,8 @@ Set $s = M = \varepsilon + c$ and $q = \delta / (1 - e^{-c})$. If $4q > 1/2$, th
 \paragraph{Proof Sketch of Theorem~\ref{thm:B}.}
 Using the symmetric ternary mechanism $T(p, \varepsilon) = p\,\mathrm{RR}(\varepsilon) + (1-p)\,\mathrm{Id}$ with hit mass $a(p) = p\frac{e^\varepsilon}{e^\varepsilon+1}$, one-step conditioning gives $H_1(T(p,\varepsilon) \otimes N) \le a(p) + H_1(N)$ and $H_{e^\varepsilon}(T(p,\varepsilon)\otimes N) \le a(p) H_1(N) + H_{e^\varepsilon}(N)$. Choosing $a_t = 2^t\delta$, $A_{t+1} = (2^{t+1}-1)\delta \le \sqrt{\delta}$, and cash-out hit mass $b_t = \delta / (2 A_{t+1})$ gives legality $H_{e^\varepsilon} \le \frac{1}{2}A_{t+1}^2 + A_{t+1}b_t \le \delta$ at every branch, while the $m$ disjoint double-hit transcripts contribute $\ge (1 - e^{-\eta\varepsilon}) \sum_{t=0}^{m-1} \frac{1}{2}\cdot\frac{\delta}{4} = \frac{1 - e^{-\eta\varepsilon}}{8}\,m\,\delta$.
 
-\paragraph{Proof Sketch of Theorem~\ref{thm:C}.}
-Applying weighted AM--GM with weights $\frac{1}{\lambda+1}$ and $\frac{\lambda}{\lambda+1}$ to $t^{\lambda+1}$ and $1$ gives $(\lambda+1)t - \lambda \le t^{\lambda+1}$ for all $t > 0$; substituting $t = \frac{\lambda}{\lambda+1}\frac{p}{\gamma q}$ gives the pointwise Balle inequality $\max(0, p - \gamma q) \le \frac{\lambda^\lambda}{(\lambda+1)^{\lambda+1}}\gamma^{-\lambda} p(p/q)^\lambda$, which integrates over the adaptive martingale tree with $\mathbb{E}_{\mathcal{P}_P}[\prod_j (P_j/Q_j)^\lambda / M_j(\lambda)] = 1$.
+\paragraph{Proof Sketch of Supporting Remark~\ref{prop:C}.}
+Applying weighted AM--GM with weights $\frac{1}{\lambda+1}$ and $\frac{\lambda}{\lambda+1}$ to $t^{\lambda+1}$ and $1$ gives $(\lambda+1)t - \lambda \le t^{\lambda+1}$ for all $t > 0$; substituting $t = \frac{\lambda}{\lambda+1}\frac{p}{\gamma q}$ gives the pointwise Balle inequality \cite{balle2020hypothesis} $\max(0, p - \gamma q) \le \frac{\lambda^\lambda}{(\lambda+1)^{\lambda+1}}\gamma^{-\lambda} p(p/q)^\lambda$, which integrates over the finite-tree adaptive R\'enyi martingale \cite{feldman2021individual,whitehouse2023fully} with $\mathbb{E}_{\mathcal{P}_P}[\prod_j (P_j/Q_j)^\lambda / M_j(\lambda)] = 1$.
 
 \section{Synthetic Healthcare / Federated AI Illustration}
 
@@ -122,7 +123,7 @@ $1{,}000{,}000$ & $7{,}084.0$ & $10{,}396.0$ & $\mathbf{6.0}$ & $\mathbf{27.0}$ 
 \end{tabular}
 \end{table}
 
-On a synthetic multi-hospital federated DP-SGD schedule ($\varepsilon_{\mathrm{tgt}} = 2.0$, $\delta_{\mathrm{tgt}} = 10^{-6}$, adaptive $\sigma_t \in \{8, 10\}$), Theorem~\ref{thm:C} (\texttt{AdaptiveMgfBalleFilter}, optimal $\lambda = 11.30$) admits 13 adaptive rounds vs.\ 10 for naive Mironov R\'enyi conversion ($+30.0\%$) with certified $\delta = 4.18 \times 10^{-7} \le 10^{-6}$.
+On a synthetic multi-hospital federated DP-SGD schedule ($\varepsilon_{\mathrm{tgt}} = 2.0$, $\delta_{\mathrm{tgt}} = 10^{-6}$, adaptive $\sigma_t \in \{8, 10\}$), the supporting adaptive R\'enyi/Balle baseline (Remark~\ref{prop:C}, \texttt{AdaptiveMgfBalleFilter}, $\lambda = 11.30$) admits 13 adaptive rounds vs.\ 10 for naive Mironov R\'enyi conversion ($+30.0\%$) with certified $\delta = 4.18 \times 10^{-7} \le 10^{-6}$.
 
 \section{Scope and Open Directions}
 
@@ -158,6 +159,16 @@ NeurIPS 2021.
 B.~Balle, G.~Barthe, M.~Gaboardi, J.~Hsu, and T.~Sato,
 \emph{Hypothesis Testing Interpretations and R\'enyi Differential Privacy},
 AISTATS 2020.
+
+\bibitem{feldman2021individual}
+V.~Feldman and T.~Zrnic,
+\emph{Individual Privacy Accounting via a R\'enyi Filter},
+NeurIPS 2021 (\texttt{arXiv:2008.11193}).
+
+\bibitem{whitehouse2023fully}
+J.~Whitehouse, A.~Ramdas, R.~Rogers, and Z.~S.~Wu,
+\emph{Fully-Adaptive Composition in Differential Privacy},
+ICML 2023 (\texttt{arXiv:2203.05481}).
 \end{thebibliography}
 
 \end{document}
